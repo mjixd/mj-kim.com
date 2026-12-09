@@ -62,14 +62,24 @@ async function inspect(page,width,theme) {
   check(label+' large timeline heading',await heading.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=28));
   check(label+' separate timeline subtitle',await timeline.locator('p').filter({hasText:/^July–December 2026$/}).count()===1);
   check(label+' ongoing copy',await timeline.getByText('An ongoing practice',{exact:true}).isVisible());
-  check(label+' request details copy',await timeline.getByText('The work continues. Request the detailed timeline and latest results.',{exact:true}).isVisible());
+  check(label+' request explanation removed',!(await timeline.innerText()).includes('The work continues. Request the detailed timeline and latest results.'));
+  check(label+' historical audit footer removed',!(await root.innerText()).includes('Historical audits cover'));
   const preview=timeline.locator('.adoption-timeline-preview');
   const request=timeline.locator('.adoption-timeline-request');
-  const fade=await request.evaluate(e=>{const s=getComputedStyle(e);const row=e.parentElement.querySelector('tbody tr:nth-child(5)');const r=row.getBoundingClientRect(),overlay=e.getBoundingClientRect();return {gradient:s.backgroundImage,background:getComputedStyle(e.parentElement).backgroundColor,color:s.color,overlap:r.bottom-overlay.top,rowHeight:r.height};});
-  check(label+' explicit white fade',fade.gradient.includes('255, 255, 255')&&fade.background==='rgb(255, 255, 255)',fade);
+  const fade=await request.evaluate(e=>{
+    const s=getComputedStyle(e),panel=getComputedStyle(e.parentElement),row=e.parentElement.querySelector('tbody tr:nth-child(5)');
+    const r=row.getBoundingClientRect(),overlay=e.getBoundingClientRect();
+    let ancestor=e.parentElement.parentElement,background;
+    while(ancestor){background=getComputedStyle(ancestor).backgroundColor;if(background!=='rgba(0, 0, 0, 0)')break;ancestor=ancestor.parentElement;}
+    const h=getComputedStyle(e.querySelector('h4'));
+    return {gradient:s.backgroundImage,background,panel:panel.backgroundColor,radius:panel.borderRadius,padding:panel.padding,color:h.color,size:h.fontSize,weight:h.fontWeight,overlap:r.bottom-overlay.top,rowHeight:r.height};
+  });
+  check(label+' no timeline panel surface',fade.panel==='rgba(0, 0, 0, 0)'&&fade.radius==='0px'&&fade.padding==='0px',fade);
+  check(label+' fade matches surrounding surface',fade.gradient.includes(fade.background),fade);
   check(label+' fade overlaps Dec9 lower area',fade.overlap>0&&fade.overlap<=fade.rowHeight,fade);
-  check(label+' readable overlay text',!['rgb(255, 255, 255)','rgb(245, 245, 245)'].includes(fade.color),fade);
-  check(label+' request button visible',await request.getByRole('button',{name:'Copy email address to request the detailed timeline',exact:true}).isVisible());
+  check(label+' small muted ongoing label',fade.size==='14px'&&fade.weight==='400'&&fade.color!==fade.background,fade);
+  check(label+' no request controls or paragraph',await request.locator('button,a,p').count()===0);
+  check(label+' WIP remains hidden',await timeline.locator('tbody tr').last().isHidden());
   const history=compact(await timeline.innerText());
   check(label+' historical same-day comparison retained',history.includes('82.4%')&&history.includes('90.2%'));
   const wip=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../../samsung-adoption.js'),'utf8');

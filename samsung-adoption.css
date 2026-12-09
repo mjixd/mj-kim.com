@@ -1,4 +1,4 @@
-.samsung-adoption{max-width:1100px;margin:48px auto 0;text-align:left}
+.samsung-adoption{--adoption-fade:var(--bg);max-width:1100px;margin:48px auto 0;text-align:left}
 .samsung-adoption button:focus-visible,.adoption-table-scroll:focus-visible{outline:3px solid var(--sky);outline-offset:5px}
 .adoption-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .adoption-chart{min-width:0;padding:clamp(20px,2.5vw,32px);background:var(--surface);border:1px solid var(--line);border-radius:20px}
@@ -34,10 +34,8 @@
 @media(max-width:600px){.adoption-chart-heading{flex-direction:column;margin-bottom:28px}.adoption-bars{gap:12px;padding-right:8px}.adoption-plot{gap:8px}.adoption-fill b{font-size:16px}.adoption-stage{font-size:11px}.adoption-table-scroll table{min-width:600px}.adoption-timeline table{min-width:840px}}
 @media(prefers-reduced-motion:reduce){.adoption-fill{transition:none}}
 
-.adoption-timeline-preview{--text:#202124;--muted:#666;--line:#e5e5e5;background:#fff;color:var(--text);border-radius:20px;overflow:hidden;padding:0 24px}
+.band.alt .samsung-adoption{--adoption-fade:var(--surface)}
+.adoption-timeline-preview{overflow:hidden}
 .adoption-timeline-preview .adoption-table-scroll{margin-top:24px}
-.adoption-timeline-request{position:relative;margin:-70px -24px 0;padding:100px 24px 36px;background:linear-gradient(to bottom,rgba(255,255,255,0),#ffffff 65px);text-align:center}
-.adoption-timeline-request h4{font-size:24px;font-weight:500;letter-spacing:-.025em;margin:0;color:#202124}
-.samsung-adoption .adoption-timeline-request p{font-size:15px;line-height:1.6;margin:12px auto 20px;color:#555;max-width:440px}
-.adoption-timeline-request button{font:inherit;font-size:14px;color:#202124;background:#fff;border:1px solid #bbb;border-radius:999px;padding:12px 20px;cursor:pointer}
-.adoption-timeline-request button:hover{background:#f3f3f3}
+.adoption-timeline-request{position:relative;margin:-70px 0 0;padding:100px 0 24px;background:linear-gradient(to bottom,transparent,var(--adoption-fade) 65px);text-align:center}
+.adoption-timeline-request h4{font-size:14px;font-weight:400;margin:0;color:var(--muted)}

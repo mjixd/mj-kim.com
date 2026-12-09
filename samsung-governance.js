@@ -5,7 +5,7 @@
       <div class="samsung-governance__stage">
         <header class="samsung-governance__heading"><h2 id="governance-title">AI-readable system</h2><p>Defining the automation boundary.<br>Change a token. Inspect the result. Restore the baseline.</p></header>
         <div class="samsung-governance__prototype"><iframe src="tokenproof/" title="Tokenproof interactive validation prototype" loading="lazy"></iframe></div>
-        <div class="samsung-governance__demo-note"><span>Interactive public prototype · REVIEW items require human assessment.</span><a href="tokenproof/" target="_blank" rel="noopener noreferrer">Open prototype in a full window</a></div>
+        <div class="samsung-governance__demo-note"><a href="tokenproof/" target="_blank" rel="noopener noreferrer">Open prototype in a full window</a></div>
         <div class="samsung-governance__panels">
           <article class="samsung-governance__copy"><h3>Shared tokens. Verified in the UI.</h3><p>Shared tokens and DESIGN.md turn design standards into checks against generated HTML/CSS and the rendered interface. Deterministic checks produce a conformance score; decisions that require judgment remain open for human review.</p></article>
           <article class="samsung-governance__copy"><h3>Expose errors. Verify the fix.</h3><p>Change a token to see its effect on the preview, source, and conformance score. Restore the baseline and run QA again to verify the correction. REVIEW items remain subject to human assessment.</p></article>

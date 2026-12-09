@@ -231,7 +231,6 @@
   .deck-strip .thumb span{ position:absolute; left:10px; bottom:8px; font-size:11px; color:var(--muted); }
   .deck-strip .thumb.more{ display:grid; place-items:center; font-weight:600; color:var(--text); font-size:18px; }
   .deck-strip .thumb.more::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent 0%, var(--bg) 100%); }
-  .deck-strip .thumb.more .remaining{ z-index:1; inset:0; display:grid; place-items:center; font-size:clamp(18px,3vw,32px); color:var(--text); }
   .solution-accordion{ max-width:1100px; margin:0 auto; text-align:left; }
   .solution-intro{ text-align:center; margin-bottom:32px; }
   .solution-panel{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3fr); gap:clamp(24px,4vw,56px); align-items:start; }
@@ -324,9 +323,9 @@
 <link rel="stylesheet" href="domino-background.css?v=2074-4">
 <link rel="stylesheet" href="siri-story.css?v=shared-petal-pink-4">
 <link rel="stylesheet" href="samsung-story.css?v=normal-links-6">
-<link rel="stylesheet" href="samsung-governance.css?v=section-spacing-2">
+<link rel="stylesheet" href="samsung-governance.css?v=frameless-3">
 <link rel="stylesheet" href="samsung-workspace.css?v=device-gap-4">
-<link rel="stylesheet" href="samsung-adoption.css?v=5">
+<link rel="stylesheet" href="samsung-adoption.css?v=6">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -357,8 +356,8 @@
 <script src="assets/vendor/lottie/lottie-5.12.2.min.js"></script>
 <script src="siri-story.js?v=shared-petal-speed-2"></script>
 <script src="samsung-workspace.js?v=centered-stage-3"></script>
-<script src="samsung-adoption.js?v=5"></script>
-<script src="samsung-governance.js?v=ai-readable-title-1"></script>
+<script src="samsung-adoption.js?v=6"></script>
+<script src="samsung-governance.js?v=frameless-2"></script>
 <script src="samsung-story.js?v=overview-link-5"></script>
 <script>
 /* ============================================================
@@ -972,11 +971,10 @@ function renderCase(slug){
     <section class="band">
       <div class="deck-band wrap">
         ${c.slug === 'domino-mvp' ? '<span class="tag">Full case study</span>' : ''}
-        <h2>Let’s talk about the work</h2>
         <p>A closer look at the process, decisions, and outcomes</p>
         <button type="button" class="btn" data-copy-email>Request the full case study</button>
         <div class="deck-strip">
-          ${(d.previews || d.slides.slice(0,3)).map((n,k) => `<button type="button" class="thumb${k === 2 ? ' more' : ''}" data-copy-email aria-label="Copy email address to request ${esc(c.title)}, ${k === 2 ? d.slides.length - 2 + ' more ' + (d.unit || 'slides') : 'preview ' + (k+1)}">${slideContents(n.startsWith('assets/') ? n : slideSrc(n), c.title + ', preview ' + (k+1), false)}${k === 2 ? `<span class="remaining">+${d.slides.length - 2}</span>` : ''}</button>`).join('')}
+          ${(d.previews || d.slides.slice(0,3)).map((n,k) => `<button type="button" class="thumb${k === 2 ? ' more' : ''}" data-copy-email aria-label="Copy email address to request ${esc(c.title)}, ${k === 2 ? d.slides.length - 2 + ' more ' + (d.unit || 'slides') : 'preview ' + (k+1)}">${slideContents(n.startsWith('assets/') ? n : slideSrc(n), c.title + ', preview ' + (k+1), false)}</button>`).join('')}
         </div>
       </div>
     </section>` : ''}

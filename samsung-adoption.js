@@ -17,7 +17,7 @@ window.SamsungAdoption = (() => {
     ['Oct 29', 'Drove broader implementation of the token system.', 'Adoption', '25.4% → 79.5%; hard-coded values −72.6%'],
     ['Oct 30', 'Clarified six implementation categories and expanded the token system.', 'Design decisions', 'Tokens 588 → 609; 405 code changes; hard-coded spacing −52%; font sizes −55%'],
     ['Dec 9', 'Directed adoption of existing tokens that remained unused in code.', 'Implementation alignment', '742 replacements; 82.4% → 90.2%; blur adoption 20% → 72%'],
-    ['Dec 9 · Pending', 'Requested even-number sizing and removal of unnecessary monospace overrides.', 'Design decisions', '146 additional hard-coded values expected to be resolved']
+    ['Dec 9 · WIP', 'Requested even-number sizing and removal of unnecessary monospace overrides.', 'Design decisions', '146 additional hard-coded values expected to be resolved']
   ];
   function chart(index) {
     const s = series[index];
@@ -29,32 +29,25 @@ window.SamsungAdoption = (() => {
   }
   function render() {
     return `<div class="samsung-adoption">
-      <div class="adoption-controls" role="group" aria-label="Measurement scope">${series.map((s,i)=>`<button type="button" data-series="${i}" aria-pressed="${i===0}">${s.name}</button>`).join('')}</div>
-      <div class="adoption-chart">${chart(0)}</div>
+      <div class="adoption-charts">${series.map((s,i)=>`<div class="adoption-chart" data-series="${i}">${chart(i)}</div>`).join('')}</div>
       <div class="adoption-table-scroll" tabindex="0" role="region" aria-label="Impact evidence table"><table><caption>Measured impact</caption><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Evidence</th></tr></thead><tbody>
         <tr><th scope="row">Pilot widget token adoption</th><td>0% → 52.0% → 97.8%</td><td>Same two widgets: before PoC, after PoC, and Dec 9</td></tr>
         <tr><th scope="row">App-wide token adoption</th><td>79.5% → 90.2%<br><small>+10.7 percentage points</small></td><td>Oct 29 → Dec 9 · Approximately six weeks. App scope expanded; the latest audit covers 179 CSS files</td></tr>
         <tr><th scope="row">Code changes driven by UX decisions</th><td>1,147</td><td>405 changes on Oct 30 + 742 replacements on Dec 9</td></tr>
       </tbody></table></div>
       <p class="adoption-method">Token adoption = token references ÷ (token references + hard-coded values). Code changes and replacements are distinct from the net reduction in hard-coded values. These measurements describe CSS token use.</p>
-      <section class="adoption-timeline"><h3>UX contribution timeline <span>July–December 2026</span></h3><div class="adoption-table-scroll" tabindex="0" role="region" aria-label="UX contribution timeline table"><table><caption>From enablement to adoption</caption><thead><tr><th scope="col">Date</th><th scope="col">UX contribution</th><th scope="col">Type</th><th scope="col">Results</th></tr></thead><tbody>${timeline.map(row=>`<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="adoption-method">Historical audits cover different code scopes as the app expanded. The charts keep the same-widget series separate from the app-wide trend across expanding scope. The final timeline row is planned work.</p></section>
+      <section class="adoption-timeline"><h3>UX contribution timeline <span>July–December 2026</span></h3><div class="adoption-table-scroll" tabindex="0" role="region" aria-label="UX contribution timeline table"><table><caption>From enablement to adoption</caption><thead><tr><th scope="col">Date</th><th scope="col">UX contribution</th><th scope="col">Type</th><th scope="col">Results</th></tr></thead><tbody>${timeline.map(row=>`<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="adoption-method">Historical audits cover different code scopes as the app expanded. The charts keep the same-widget series separate from the app-wide trend across expanding scope. The final timeline row is work in progress.</p></section>
     </div>`;
   }
   function mount() {
     const root = document.querySelector('.samsung-adoption');
     if (!root) return;
-    let active = 0;
     root.addEventListener('click', e => {
-      const control = e.target.closest('button');
+      const control = e.target.closest('button[data-point]');
       if (!control || !root.contains(control)) return;
-      if (control.hasAttribute('data-series')) {
-        active = Number(control.dataset.series);
-        root.querySelectorAll('[data-series]').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.series)===active)));
-        root.querySelector('.adoption-chart').innerHTML = chart(active);
-      } else if (control.hasAttribute('data-point')) {
-        root.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed', String(b===control)));
-        root.querySelector('.adoption-detail').textContent = series[active].points[Number(control.dataset.point)].detail;
-      }
+      const panel = control.closest('.adoption-chart');
+      panel.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed', String(b===control)));
+      panel.querySelector('.adoption-detail').textContent = series[Number(panel.dataset.series)].points[Number(control.dataset.point)].detail;
     });
   }
   return { render, mount };

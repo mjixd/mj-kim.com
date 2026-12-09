@@ -1,10 +1,8 @@
 .samsung-adoption{max-width:1100px;margin:48px auto 0;text-align:left}
-.adoption-controls{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:14px;width:fit-content;margin:0 auto 32px;background:var(--surface)}
-.adoption-controls button{font:inherit;font-size:14px;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;background:transparent;color:var(--muted)}
-.adoption-controls button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .samsung-adoption button:focus-visible,.adoption-table-scroll:focus-visible{outline:3px solid var(--sky);outline-offset:5px}
-.adoption-chart{padding:clamp(20px,4vw,48px);background:var(--surface);border:1px solid var(--line);border-radius:20px}
-.adoption-chart-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:40px}
+.adoption-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.adoption-chart{min-width:0;padding:clamp(20px,2.5vw,32px);background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.adoption-chart-heading{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:145px;margin-bottom:32px}
 .adoption-chart-heading h3{font-size:22px;margin:0;letter-spacing:-.03em}
 .samsung-adoption .adoption-chart-heading p{font-size:13px;line-height:1.6;margin:8px 0 0;max-width:none;color:var(--muted)}
 .adoption-chart-heading strong{font-size:clamp(24px,3.2vw,42px);font-weight:500;letter-spacing:-.05em;white-space:nowrap}
@@ -13,7 +11,7 @@
 .adoption-bars{display:flex;gap:clamp(12px,4vw,56px);flex:1;min-width:0;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 115px/100% 1px no-repeat}
 .adoption-bar{flex:1;min-width:0;appearance:none;border:0;background:none;color:var(--text);padding:0;cursor:pointer;text-align:center;font:inherit}
 .adoption-track{height:230px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
-.adoption-fill{display:block;position:relative;height:max(3px,var(--value));width:100%;max-width:150px;margin:0 auto;background:var(--muted);border-radius:8px 8px 0 0;opacity:.55;transition:opacity .15s,background-color .15s}
+.adoption-fill{display:block;position:relative;height:max(3px,var(--value));width:100%;max-width:150px;margin:0 auto;background:var(--muted);border-radius:13px 13px 0 0;opacity:.55;transition:opacity .15s,background-color .15s}
 .adoption-bar[aria-pressed=true] .adoption-fill,.adoption-bar:hover .adoption-fill{background:var(--sky);opacity:1}
 .adoption-fill b{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:20px;font-weight:600;white-space:nowrap;color:var(--text)}
 .adoption-stage{display:block;min-height:42px;padding-top:14px;font-size:13px;line-height:1.4}
@@ -33,5 +31,6 @@
 .adoption-timeline h3 span{font-size:13px;color:var(--muted);font-weight:400;margin-left:12px}
 .adoption-timeline tbody th{width:15%;min-width:110px}
 .adoption-timeline td{min-width:120px}
-@media(max-width:600px){.adoption-controls{width:100%}.adoption-controls button{flex:1;padding:12px 8px;font-size:12px}.adoption-chart-heading{flex-direction:column;margin-bottom:28px}.adoption-bars{gap:12px}.adoption-plot{gap:8px}.adoption-fill b{font-size:16px}.adoption-stage{font-size:11px}.adoption-table-scroll table{min-width:600px}.adoption-timeline h3 span{display:block;margin:8px 0 0}.adoption-timeline table{min-width:840px}}
+@media(max-width:800px){.adoption-charts{grid-template-columns:1fr}.adoption-chart-heading{min-height:0}}
+@media(max-width:600px){.adoption-chart-heading{flex-direction:column;margin-bottom:28px}.adoption-bars{gap:12px}.adoption-plot{gap:8px}.adoption-fill b{font-size:16px}.adoption-stage{font-size:11px}.adoption-table-scroll table{min-width:600px}.adoption-timeline h3 span{display:block;margin:8px 0 0}.adoption-timeline table{min-width:840px}}
 @media(prefers-reduced-motion:reduce){.adoption-fill{transition:none}}

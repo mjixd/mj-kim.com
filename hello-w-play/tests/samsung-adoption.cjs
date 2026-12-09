@@ -72,11 +72,11 @@ async function inspect(page,width,theme) {
     let ancestor=e.parentElement.parentElement,background;
     while(ancestor){background=getComputedStyle(ancestor).backgroundColor;if(background!=='rgba(0, 0, 0, 0)')break;ancestor=ancestor.parentElement;}
     const h=getComputedStyle(e.querySelector('h4'));
-    return {gradient:s.backgroundImage,background,panel:panel.backgroundColor,radius:panel.borderRadius,padding:panel.padding,color:h.color,size:h.fontSize,weight:h.fontWeight,overlap:r.bottom-overlay.top,rowHeight:r.height};
+    return {gradient:s.backgroundImage,background,panel:panel.backgroundColor,radius:panel.borderRadius,padding:panel.padding,color:h.color,size:h.fontSize,weight:h.fontWeight,overlap:r.bottom-overlay.top,rowHeight:r.height,tableHeight:e.parentElement.querySelector('table').getBoundingClientRect().height};
   });
   check(label+' no timeline panel surface',fade.panel==='rgba(0, 0, 0, 0)'&&fade.radius==='0px'&&fade.padding==='0px',fade);
   check(label+' fade matches surrounding surface',fade.gradient.includes(fade.background),fade);
-  check(label+' fade overlaps Dec9 lower area',fade.overlap>0&&fade.overlap<=fade.rowHeight,fade);
+  check(label+' fade covers approximately lower half of table',fade.overlap/fade.tableHeight>=.35&&fade.overlap/fade.tableHeight<=.65,fade);
   check(label+' small muted ongoing label',fade.size==='14px'&&fade.weight==='400'&&fade.color!==fade.background,fade);
   check(label+' no request controls or paragraph',await request.locator('button,a,p').count()===0);
   check(label+' WIP remains hidden',await timeline.locator('tbody tr').last().isHidden());

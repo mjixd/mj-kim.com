@@ -37,5 +37,5 @@
 .band.alt .samsung-adoption{--adoption-fade:var(--surface)}
 .adoption-timeline-preview{overflow:hidden}
 .adoption-timeline-preview .adoption-table-scroll{margin-top:24px}
-.adoption-timeline-request{position:relative;margin:-70px 0 0;padding:100px 0 24px;background:linear-gradient(to bottom,transparent,var(--adoption-fade) 65px);text-align:center}
+.adoption-timeline-request{position:relative;margin:-240px 0 0;padding:270px 0 24px;background:linear-gradient(to bottom,transparent,var(--adoption-fade) 240px);text-align:center}
 .adoption-timeline-request h4{font-size:14px;font-weight:400;margin:0;color:var(--muted)}

@@ -6,9 +6,9 @@
 .adoption-chart-heading h3{font-size:22px;margin:0;letter-spacing:-.03em}
 .samsung-adoption .adoption-chart-heading p{font-size:13px;line-height:1.6;margin:8px 0 0;max-width:none;color:var(--muted)}
 .adoption-chart-heading strong{font-size:clamp(24px,3.2vw,42px);font-weight:500;letter-spacing:-.05em;white-space:nowrap}
-.adoption-plot{display:flex;gap:16px;padding-top:20px}
+.adoption-plot{display:flex;gap:8px;padding-top:20px}
 .adoption-scale{display:flex;flex-direction:column;justify-content:space-between;height:230px;width:38px;flex-shrink:0;font-size:12px;color:var(--muted)}
-.adoption-bars{display:flex;gap:clamp(12px,4vw,56px);flex:1;min-width:0;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 115px/100% 1px no-repeat}
+.adoption-bars{display:flex;gap:24px;padding-right:40px;flex:1;min-width:0;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 115px/100% 1px no-repeat}
 .adoption-bar{flex:1;min-width:0;appearance:none;border:0;background:none;color:var(--text);padding:0;cursor:pointer;text-align:center;font:inherit}
 .adoption-track{height:230px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
 .adoption-fill{display:block;position:relative;height:max(3px,var(--value));width:100%;max-width:150px;margin:0 auto;background:var(--muted);border-radius:13px 13px 0 0;opacity:.55;transition:opacity .15s,background-color .15s}
@@ -26,11 +26,19 @@
 .samsung-adoption td:nth-child(2){min-width:190px}
 .samsung-adoption small{font-size:12px;color:var(--muted)}
 .samsung-adoption .adoption-method{font-size:12px;line-height:1.7;color:var(--muted);max-width:none;text-align:left;margin:18px 0 0}
-.adoption-timeline{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
-.adoption-timeline h3{margin:0;font-size:18px;font-weight:500}
-.adoption-timeline h3 span{font-size:13px;color:var(--muted);font-weight:400;margin-left:12px}
+.adoption-timeline{margin-top:80px;border-top:1px solid var(--line);padding-top:48px}
+.adoption-timeline h3{margin:0;font-size:clamp(30px,4vw,48px);line-height:1.15;letter-spacing:-.04em;font-weight:500}
+.samsung-adoption .adoption-timeline-subtitle{font-size:16px;color:var(--muted);margin:16px 0 32px;text-align:left}
 .adoption-timeline tbody th{width:15%;min-width:110px}
 .adoption-timeline td{min-width:120px}
 @media(max-width:800px){.adoption-charts{grid-template-columns:1fr}.adoption-chart-heading{min-height:0}}
-@media(max-width:600px){.adoption-chart-heading{flex-direction:column;margin-bottom:28px}.adoption-bars{gap:12px}.adoption-plot{gap:8px}.adoption-fill b{font-size:16px}.adoption-stage{font-size:11px}.adoption-table-scroll table{min-width:600px}.adoption-timeline h3 span{display:block;margin:8px 0 0}.adoption-timeline table{min-width:840px}}
+@media(max-width:600px){.adoption-chart-heading{flex-direction:column;margin-bottom:28px}.adoption-bars{gap:12px;padding-right:8px}.adoption-plot{gap:8px}.adoption-fill b{font-size:16px}.adoption-stage{font-size:11px}.adoption-table-scroll table{min-width:600px}.adoption-timeline table{min-width:840px}}
 @media(prefers-reduced-motion:reduce){.adoption-fill{transition:none}}
+
+.adoption-timeline-preview{--text:#202124;--muted:#666;--line:#e5e5e5;background:#fff;color:var(--text);border-radius:20px;overflow:hidden;padding:0 24px}
+.adoption-timeline-preview .adoption-table-scroll{margin-top:24px}
+.adoption-timeline-request{position:relative;margin:-70px -24px 0;padding:100px 24px 36px;background:linear-gradient(to bottom,rgba(255,255,255,0),#ffffff 65px);text-align:center}
+.adoption-timeline-request h4{font-size:24px;font-weight:500;letter-spacing:-.025em;margin:0;color:#202124}
+.samsung-adoption .adoption-timeline-request p{font-size:15px;line-height:1.6;margin:12px auto 20px;color:#555;max-width:440px}
+.adoption-timeline-request button{font:inherit;font-size:14px;color:#202124;background:#fff;border:1px solid #bbb;border-radius:999px;padding:12px 20px;cursor:pointer}
+.adoption-timeline-request button:hover{background:#f3f3f3}

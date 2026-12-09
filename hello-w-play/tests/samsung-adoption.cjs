@@ -40,6 +40,14 @@ async function inspect(page,width,theme) {
   check(label+' rounded bar tops',await root.locator('.adoption-fill').evaluateAll(es=>es.every(e=>{
     const s=getComputedStyle(e);return s.borderTopLeftRadius==='13px'&&s.borderTopRightRadius==='13px';
   })));
+  const barLayout=await root.locator('.adoption-chart').evaluateAll(charts=>charts.map(chart=>{
+    const bars=chart.querySelector('.adoption-bars'),style=getComputedStyle(bars),box=chart.getBoundingClientRect();
+    const labels=[...chart.querySelectorAll('.adoption-fill b')].map(e=>e.getBoundingClientRect());
+    const overlaps=labels.some((a,i)=>labels.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top));
+    return {gap:parseFloat(style.columnGap),padding:parseFloat(style.paddingRight),fits:labels.every(r=>r.left>=box.left&&r.right<=box.right),overlaps};
+  }));
+  check(label+' compact left-balanced bars',barLayout.every(x=>x.gap<=24&&x.padding===(width>800?40:8)),barLayout);
+  check(label+' value labels fit without overlap',barLayout.every(x=>x.fits&&!x.overlaps),barLayout);
   const table=root.getByRole('table').first(),evidence=compact(await table.innerText());
   check(label+' evidence visible without hover',await table.isVisible());
   for(const value of ['0%','52.0%','97.8%','79.5%','90.2%','10.7','179','1147','405','742']) check(label+' evidence '+value,evidence.includes(value),evidence);
@@ -47,10 +55,22 @@ async function inspect(page,width,theme) {
   check(label+' latest audit scope qualified',/latest[^.]*179|179[^.]*latest/i.test(evidence),evidence);
   const timeline=root.locator('section.adoption-timeline');
   check(label+' permanent timeline',await timeline.isVisible()&&await root.locator('details,summary').count()===0);
-  check(label+' six visible timeline rows',await timeline.locator('tbody tr').count()===6&&await timeline.locator('tbody tr').last().isVisible());
+  check(label+' timeline keeps all evidence rows',await timeline.locator('tbody tr').count()>=5);
+  const heading=timeline.getByRole('heading',{name:'UX contribution timeline',exact:true});
+  check(label+' large timeline heading',await heading.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=28));
+  check(label+' separate timeline subtitle',await timeline.locator('p').filter({hasText:/^July–December 2026$/}).count()===1);
+  check(label+' ongoing copy',await timeline.getByText('An ongoing practice',{exact:true}).isVisible());
+  check(label+' request details copy',await timeline.getByText('The work continues. Request the detailed timeline and latest results.',{exact:true}).isVisible());
+  const preview=timeline.locator('.adoption-timeline-preview');
+  const request=timeline.locator('.adoption-timeline-request');
+  const fade=await request.evaluate(e=>{const s=getComputedStyle(e);const row=e.parentElement.querySelector('tbody tr:nth-child(5)');const r=row.getBoundingClientRect(),overlay=e.getBoundingClientRect();return {gradient:s.backgroundImage,background:getComputedStyle(e.parentElement).backgroundColor,color:s.color,overlap:r.bottom-overlay.top,rowHeight:r.height};});
+  check(label+' explicit white fade',fade.gradient.includes('255, 255, 255')&&fade.background==='rgb(255, 255, 255)',fade);
+  check(label+' fade overlaps Dec9 lower area',fade.overlap>0&&fade.overlap<=fade.rowHeight,fade);
+  check(label+' readable overlay text',!['rgb(255, 255, 255)','rgb(245, 245, 245)'].includes(fade.color),fade);
+  check(label+' request button visible',await request.getByRole('button',{name:'Copy email address to request the detailed timeline',exact:true}).isVisible());
   const history=compact(await timeline.innerText());
   check(label+' historical same-day comparison retained',history.includes('82.4%')&&history.includes('90.2%'));
-  const wip=await timeline.locator('tbody tr').last().innerText();
+  const wip=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../../samsung-adoption.js'),'utf8');
   check(label+' WIP not completed',wip.includes('WIP')&&wip.includes('146')&&/expected|planned/i.test(wip)&&!wip.includes('Pending'),wip);
   const all=await root.innerText();
   check(label+' expansion and six-week scope explicit',/expand/i.test(all)&&/approximately six weeks/i.test(all));

@@ -9,6 +9,8 @@ const compact = text => text.replace(/,/g,'').replace(/\s+/g,' ');
 async function inspect(page,width,theme) {
   const label=width+' '+theme;
   const root=page.locator('.samsung-adoption');
+  check(label+' stage hint removed',!(await root.innerText()).includes('Select a stage to explore the evidence'));
+  check(label+' detail spacing retained',await root.locator('.adoption-detail').evaluateAll(es=>es.every(e=>getComputedStyle(e).marginTop==='24px')));
   const pilot=root.locator('.adoption-chart').filter({has:page.getByRole('heading',{name:'Pilot widgets',exact:true})});
   const app=root.locator('.adoption-chart').filter({has:page.getByRole('heading',{name:'App-wide cleanup',exact:true})});
   check(label+' two visible charts',await pilot.isVisible()&&await app.isVisible());

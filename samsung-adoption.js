@@ -25,7 +25,7 @@ window.SamsungAdoption = (() => {
       <div class="adoption-plot" role="group" aria-label="${s.name}: token adoption from 0 to 100 percent">
         <div class="adoption-scale" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
         <div class="adoption-bars">${s.points.map((p,i)=>`<button type="button" class="adoption-bar" data-point="${i}" aria-label="${p.label}: ${p.display} token adoption" aria-pressed="${i === s.points.length-1}" style="--value:${p.value}%"><span class="adoption-track"><span class="adoption-fill"><b>${p.display}</b></span></span><span class="adoption-stage">${p.label}</span></button>`).join('')}</div>
-      </div><p class="adoption-hint">Select a stage to explore the evidence</p><p class="adoption-detail" role="status" aria-live="polite">${s.points.at(-1).detail}</p>`;
+      </div><p class="adoption-detail" role="status" aria-live="polite">${s.points.at(-1).detail}</p>`;
   }
   function render() {
     return `<div class="samsung-adoption">

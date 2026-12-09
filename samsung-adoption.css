@@ -15,8 +15,7 @@
 .adoption-bar[aria-pressed=true] .adoption-fill,.adoption-bar:hover .adoption-fill{background:var(--sky);opacity:1}
 .adoption-fill b{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:20px;font-weight:600;white-space:nowrap;color:var(--text)}
 .adoption-stage{display:block;min-height:42px;padding-top:14px;font-size:13px;line-height:1.4}
-.samsung-adoption .adoption-hint{font-size:12px;color:var(--muted);margin:18px 0 10px;text-align:left}
-.samsung-adoption .adoption-detail{margin:0;max-width:none;min-height:3.4em;font-size:15px;line-height:1.7;text-align:left;color:var(--text)}
+.samsung-adoption .adoption-detail{margin:24px 0 0;max-width:none;min-height:3.4em;font-size:15px;line-height:1.7;text-align:left;color:var(--text)}
 .adoption-table-scroll{max-width:100%;overflow-x:auto;margin-top:32px}
 .samsung-adoption table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65;text-align:left}
 .samsung-adoption caption{text-align:left;font-size:20px;font-weight:500;margin-bottom:16px;color:var(--text)}

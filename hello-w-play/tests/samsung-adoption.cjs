@@ -58,8 +58,10 @@ async function inspect(page,width,theme) {
   const timeline=root.locator('section.adoption-timeline');
   check(label+' permanent timeline',await timeline.isVisible()&&await root.locator('details,summary').count()===0);
   check(label+' timeline keeps all evidence rows',await timeline.locator('tbody tr').count()>=5);
-  const heading=timeline.getByRole('heading',{name:'UX contribution timeline',exact:true});
+  const heading=timeline.getByRole('heading',{name:'Contribution timeline',exact:true});
   check(label+' large timeline heading',await heading.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=28));
+  check(label+' contribution context exact and ordered',await timeline.locator('h3 + p').innerText()==='A self-initiated effort I led from developer enablement to adoption, working closely with engineering.');
+  check(label+' redundant caption removed',await timeline.locator('caption').count()===0);
   check(label+' separate timeline subtitle',await timeline.locator('p').filter({hasText:/^July–December 2026$/}).count()===1);
   check(label+' ongoing copy',await timeline.getByText('An ongoing practice',{exact:true}).isVisible());
   check(label+' request explanation removed',!(await timeline.innerText()).includes('The work continues. Request the detailed timeline and latest results.'));

@@ -27,6 +27,7 @@
 .samsung-adoption .adoption-method{font-size:12px;line-height:1.7;color:var(--muted);max-width:none;text-align:left;margin:18px 0 0}
 .adoption-timeline{margin-top:80px;border-top:1px solid var(--line);padding-top:48px}
 .adoption-timeline h3{margin:0;font-size:clamp(30px,4vw,48px);line-height:1.15;letter-spacing:-.04em;font-weight:500}
+.samsung-adoption .adoption-timeline-intro{font-size:18px;line-height:1.6;color:var(--muted);margin:20px 0 0;max-width:760px;text-align:left}
 .samsung-adoption .adoption-timeline-subtitle{font-size:16px;color:var(--muted);margin:16px 0 32px;text-align:left}
 .adoption-timeline tbody th{width:15%;min-width:110px}
 .adoption-timeline td{min-width:120px}

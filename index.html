@@ -1141,9 +1141,16 @@ function startMorph(){
   const host = document.getElementById('morph'), sr = document.getElementById('morphText');
   if (!host) return;
   const slots = { pre: document.getElementById('slotPre'), role: document.getElementById('slotRole') };
-  const words = { pre: PREFIXES, role: ROLES };
+  // Adjacent phrases share one word, including the wrap back to the start.
+  const pairs = [[0,0],[5,0],[5,1],[0,1],[0,2],[8,2],[8,6],[0,6],[0,3],[6,3],[6,5],[0,5]];
   const idx = { pre: 0, role: 0 };
-  let turn = 0;
+  let pairIndex = 0;
+  const advance = () => {
+    const [pre, role] = pairs[pairIndex = (pairIndex + 1) % pairs.length];
+    const key = pre !== idx.pre ? 'pre' : 'role';
+    idx.pre = pre; idx.role = role;
+    return { key, word: key === 'pre' ? PREFIXES[pre] : ROLES[role] };
+  };
   const MORPH = 620, COOLDOWN = 1500;
   const phrase = () => `${PREFIXES[idx.pre]} ${ROLES[idx.role]}`;
 
@@ -1164,7 +1171,7 @@ function startMorph(){
 
   if (reduceMotion){
     host.classList.add('static');
-    const tick = () => { const key = turn++ % 2 === 0 ? 'pre' : 'role'; idx[key] = (idx[key] + 1) % words[key].length; setLayers(key, words[key][idx[key]], ''); sizeSlot(key, words[key][idx[key]], true); sr.textContent = phrase(); morphState.timer = setTimeout(tick, COOLDOWN + MORPH); };
+    const tick = () => { const {key, word} = advance(); setLayers(key, word, ''); sizeSlot(key, word, true); sr.textContent = phrase(); morphState.timer = setTimeout(tick, COOLDOWN + MORPH); };
     fit(); sizeSlot('pre', PREFIXES[0], true); sizeSlot('role', ROLES[0], true); morphState = { host, timer: setTimeout(tick, COOLDOWN + MORPH), raf: 0 }; return;
   }
 
@@ -1191,16 +1198,12 @@ function startMorph(){
     morphState.raf = requestAnimationFrame(frame);
   }
 
-  const STAGGER = 200;
   function step(){
-    const lead = turn++ % 2 === 0 ? 'pre' : 'role', follow = lead === 'pre' ? 'role' : 'pre';
-    const pick = key => { let n; do { n = (Math.random() * words[key].length) | 0; } while (n === idx[key]); idx[key] = n; return words[key][n]; };
-    const w1 = pick(lead), w2 = pick(follow);
+    const {key, word} = advance();
     sr.textContent = phrase();
-    morph(lead, w1);
-    morphState.timer2 = setTimeout(() => morph(follow, w2), STAGGER);
+    morph(key, word);
   }
-  function schedule(){ morphState.timer = setTimeout(() => { if (!isAnimating()) step(); schedule(); }, COOLDOWN + MORPH + STAGGER); }
+  function schedule(){ morphState.timer = setTimeout(() => { if (!isAnimating()) step(); schedule(); }, COOLDOWN + MORPH); }
 
   morphState = { host, raf: 0, timer: 0 };
   window.__morphRedraw = () => {};

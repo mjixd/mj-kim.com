@@ -19,11 +19,12 @@ async function collectHero(page) {
           const style = getComputedStyle(layer);
           return { text: layer.textContent, opacity: Number(style.opacity), filter: style.filter };
         })) });
-      if (now - start < 6500) requestAnimationFrame(sample);
+      if (now - start < 10000) requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
   });
-  await page.clock.runFor(6550);
+  // One slot changes per phrase; four advances include two changes per slot.
+  await page.clock.runFor(10050);
   return page.evaluate(() => window.heroFrames);
 }
 function runs(samples, predicate) {

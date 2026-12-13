@@ -5,14 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minjung Kim</title>
-<!-- Google Analytics: shared with yonguk.net (cross-domain). Filter by hostname for this site alone. -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y7QXE047WL"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag() { dataLayer.push(arguments); }
-  gtag("js", new Date());
-  gtag("config", "G-Y7QXE047WL", { linker: { domains: ["mj-kim.com", "yonguk.net"] } });
-</script>
+<!-- Route-owned GA measurement; local and excluded browsers do not send. -->
+<script src="analytics.js?v=1"></script>
+
 <meta name="description" content="Minjung Kim. AI-native product design, strategy, and the systems that make them. 15 years across Meta HQ, Samsung, NAVER, LINE, and a founding role at a startup.">
 <link rel="canonical" href="https://mj-kim.com/">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -1046,6 +1041,7 @@ function renderAbout(){
    ROUTER
    ============================================================ */
 function route(){
+  window.PortfolioAnalytics?.beginRoute();
   let h = location.hash.replace(/^#\/?/, '');
   // Old deck URLs now return to the public project preview.
   if (h === 'work/domino-mydata' || h.startsWith('work/domino-mydata/')) {
@@ -1053,6 +1049,8 @@ function route(){
   }
   if (/^work\/[^/]+\/deck(?:\/|$)/.test(h)) h = h.split('/').slice(0,2).join('/');
   if ('#/' + h !== location.hash && h.startsWith('work/')) history.replaceState(null, '', '#/' + h);
+  const slug = h.startsWith('work/') ? h.slice(5).split('/')[0] : null;
+  const trackedPath = slug && CASES.some(c => c.slug === slug) ? '/work/' + slug : h === 'about' ? '/about' : '/';
   stopMorph();
   stopCarousel();
   stopSlideVideos();
@@ -1071,6 +1069,7 @@ function route(){
   bindCarousel();
   syncHeaderRole();
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (h === 'about' ? 'about' : 'home')));
+  window.PortfolioAnalytics?.endRoute(trackedPath, document.title);
 }
 window.addEventListener('hashchange', route);
 const headerMorph={active:false,showRole:false,roleIndex:0,timer:0,raf:0};

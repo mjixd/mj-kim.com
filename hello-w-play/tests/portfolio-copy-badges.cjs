@@ -26,7 +26,7 @@ const dominoBadges = ['1 Discover', '2 Strategy', '3 Delivery', '3 Outcome', '4 
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(base + '#/');
-      const home = page.locator('.strip[href="#/work/samsung"]');
+      const home = page.locator('.strip[href="/work/samsung"]');
       check(width + ': Samsung homepage title is exact', await home.locator('h3').textContent() === 'B2B AX · AI-readable Systems');
       check(width + ': Samsung homepage description is exact', await home.locator('.ed-sub').textContent() === 'Designing connected B2B workspaces and building AI-readable design systems—turning shared tokens and design rules into verifiable interfaces.');
       for (const [slug, [title, expectedHeadings]] of Object.entries(cases)) {

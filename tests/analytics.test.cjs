@@ -21,6 +21,7 @@ function browser({host = 'mj-kim.com', excluded = false, hash = '#/work/samsung'
     documentElement: {scrollHeight: 2000, clientHeight: 500, scrollTop: 0},
     body: {scrollHeight: 2000},
     addEventListener: on,
+    querySelector: () => null, querySelectorAll: () => [],
     createElement: () => ({}),
     head: {appendChild: s => scripts.push(s), append: s => scripts.push(s)},
   };
@@ -61,7 +62,7 @@ test('deep link emits one committed view with correct title and no automatic pag
   assert.equal(b.events('page_view').length, 1);
   assert.equal(view.page_path, '/work/samsung');
   assert.equal(view.page_title, 'Samsung | MJ');
-  assert.equal(view.page_location, 'https://mj-kim.com/#/work/samsung');
+  assert.equal(view.page_location, 'https://mj-kim.com/work/samsung');
   assert.equal(view.page_referrer, b.document.referrer);
   assert.equal(view.project_id, 'samsung');
   const config = Array.from(b.window.dataLayer).map(a => Array.from(a)).find(a => a[0] === 'config');
@@ -75,8 +76,8 @@ test('same route rendering dedupes and back navigation starts a fresh visit', ()
   b.route('/about', 'About'); b.route('/work/samsung', 'Samsung'); b.route('/about', 'About');
   const views = b.events('page_view');
   assert.deepEqual(views.map(v => v.page_path), ['/', '/about', '/work/samsung', '/about']);
-  assert.equal(views[1].page_referrer, 'https://mj-kim.com/#/');
-  assert.equal(views[3].page_referrer, 'https://mj-kim.com/#/work/samsung');
+  assert.equal(views[1].page_referrer, 'https://mj-kim.com/');
+  assert.equal(views[3].page_referrer, 'https://mj-kim.com/work/samsung');
 });
 
 test('scroll thresholds are once per visit and require route-owned scroll events', () => {
@@ -147,14 +148,13 @@ test('real router wires rendered titles and canonical project paths to analytics
     bindSlideVideos:noop, bindCarousel:noop, syncHeaderRole:noop,
     DominoZoom:{cleanup:noop}, DominoBackground:{cleanup:noop}, SiriStory:{cleanup:noop}, SamsungStory:{cleanup:noop},
     CASES:[{slug:'samsung'}, {slug:'domino-mvp'}],
-    history:{replaceState:(_s,_t,hash) => {b.window.location.hash = hash;}},
+    history:{replaceState:(_s,_t,url) => {b.window.location = new URL(url, b.window.location.origin);}},
     renderHome:() => {b.document.title = 'Home';},
     renderAbout:() => {b.document.title = 'About';},
     renderCase:slug => {b.document.title = ['samsung','domino-mvp'].includes(slug) ? slug : 'Home';},
   });
-  b.document.querySelectorAll = () => [];
   const html = fs.readFileSync(path.join(__dirname, '../index.html'),'utf8');
-  const routeSource = html.match(/function route\(\)\{[\s\S]*?(?=window\.addEventListener\('hashchange', route\);)/);
+  const routeSource = html.match(/function portfolioPath\(\)\{[\s\S]*?(?=window\.addEventListener\('popstate', route\);)/);
   assert.ok(routeSource, 'router entrypoint remains identifiable');
   vm.runInContext(routeSource[0], b.context);
   for (const hash of ['#/work/samsung', '#/about', '#/work/samsung', '#/work/domino-mydata/deck/2', '#/work/not-a-project']) {
@@ -168,7 +168,7 @@ test('real router wires rendered titles and canonical project paths to analytics
 
 test('entrypoint owns only one analytics initialization and preferences never load tracking', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'),'utf8');
-  assert.equal((html.match(/src=["']analytics\.js(?:\?[^"']*)?["']/g) || []).length, 1);
+  assert.equal((html.match(/src=["']\/?analytics\.js(?:\?[^"']*)?["']/g) || []).length, 1);
   assert.doesNotMatch(html, /googletagmanager\.com|gtag\s*\(|dataLayer\s*=/, 'legacy inline initialization bypasses exclusion and duplicates pageviews');
   const prefs = fs.readFileSync(path.join(__dirname, '../analytics-preferences.html'),'utf8');
   assert.match(prefs, /name="robots"[^>]*content="[^"]*noindex/);

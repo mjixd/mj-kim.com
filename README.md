@@ -4,7 +4,7 @@ Portfolio site for Minjung Kim. Single-file static site (index.html) hosted on G
 
 사용자가 `/올려줘`라고 요청하면 승인한 변경을 이 포트폴리오 사이트에 적용하고 검증 후 배포한다.
 
-- `index.html`: the whole site (hash routing: `#/work/<slug>`, `#/about`)
+- `index.html`: the app and router (`/work/<slug>`, `/about`). Existing hash links still resolve.
 - `assets/decks/`: full case-study slide images (Figma exports and supplied planning images)
 - `CNAME`: custom domain for GitHub Pages
 - `og.png`, `favicon*.png`, `apple-touch-icon.png`: share card and icons
@@ -123,3 +123,11 @@ The derived `assets/samsung/unfold-workspace.mp4` retains the original 1396×860
 The workplace context links to Samsung’s [official Google Play listing](https://play.google.com/store/apps/details?id=com.samsung.space.pnpt.stpm&hl=en). It describes the product’s published capabilities and administrator-granted access, separately from the portfolio’s adaptive layout exploration. The composite extends the display mask by two pixels inside the dark bezel and replaces the exported workspace’s canvas-colored rounded corners with its screen foundation, preventing wallpaper/canvas fringes at the four edges.
 
 The voice section pairs a clean-sky chat with the sky-themed Siri UI in two original white iPhone mockups. The chat uses the original `bg_007.png` sky as `chat-sky-background.png`; its petals use `cherry-petals-small.json` at 40% size, pale pink, and 0.35 playback speed. The right-hand animation retains its original artwork and 0.65 speed. `assets/line/cherry-petals.json` is derived from [cherry flowers by Syed Asim Ali Shah](https://lottiefiles.com/free-animation/cherry-flowers-p7WIofua7Q): the `OBJECTS` branch layer and `image_0` were removed; all flower compositions, petal artwork, and motion keyframes remain. The derivative uses the Lottie Simple License in `cherry-petals.LICENSE.txt`; vendored lottie-web 5.12.2 retains its MIT license. Playback pauses offscreen, in hidden tabs, on user request, and for reduced motion. Route cleanup destroys both players. The separate Spring web section is merged into this experience; the downloadable slide remains in the deck.
+
+## Direct links and GA4
+
+GitHub Pages serves a noindex entry document in each project directory and in `about/`. Each replaces itself with the legacy hash link, preserving the query and original referrer when storage is available. The main app normalizes the address before sending one page view. Add a matching entry when publishing a new slug. Keep GA4 automatic history page views off. Noindex limits search discovery and does not restrict direct access.
+
+In GA4 Events, filter by hostname `mj-kim.com` and break down `project_card_view` and `project_card_click` by Content group (position and slug, e.g. `2 · domino-mvp`). The page's project_id stays home. Card views require one continuous second with a focused visible tab and at least half of the card or viewport height visible, whichever is smaller. Count once per card per home view. Clicks can occur before a view qualifies. Compare users separately from event counts.
+
+`video_play` measures visible playback once per source per page, including autoplay. `video_link_click` only means an external video link was clicked. `prototype_open` tracks full-window links and `prototype_interaction` the first pointer or keyboard interaction per embedded prototype load. `contact_click` records mail links and copy attempts. It cannot confirm an email was sent. Active time and scroll depth remain separate.

@@ -12,7 +12,7 @@ const check = (name, pass, actual) => checks.push({ name, pass: !!pass, actual }
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base + '#/');
-    const card = page.locator('a[href="#/work/line"]').first();
+    const card = page.locator('a[href="/work/line"]').first();
     const cardText = await card.innerText();
     await card.scrollIntoViewIfNeeded();
     const cover = await card.locator('canvas').evaluate(canvas => { const rect=canvas.getBoundingClientRect(); const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data; return {width:canvas.width,height:canvas.height,left:rect.left,right:rect.right,colored:pixels.some((value,index)=>index%4!==3&&value>30)}; });
@@ -20,7 +20,7 @@ const check = (name, pass, actual) => checks.push({ name, pass: !!pass, actual }
     await card.screenshot({ path: path.join(out, `line-home-card-${width}.png`) });
     check(`${width}: home card prioritizes Siri`, /Siri/i.test(cardText), cardText);
     await card.click();
-    await page.waitForURL('**/#/work/line');
+    await page.waitForURL('**/work/line');
     await page.locator('.c-hero').waitFor();
     await page.evaluate(() => document.fonts.ready);
     const heading = await page.locator('h1').innerText();
@@ -66,7 +66,7 @@ const check = (name, pass, actual) => checks.push({ name, pass: !!pass, actual }
     check(`${width}: no horizontal overflow`, geometry.documentWidth <= width + 1 && geometry.mainWidth <= width + 1, geometry);
     await page.screenshot({ path: path.join(out, `line-siri-${width}.png`), fullPage: true });
     await page.goto(base + '#/');
-    await page.locator('a[href="#/work/line"]').first().click();
+    await page.locator('a[href="/work/line"]').first().click();
     await page.locator('.c-hero').waitFor();
     check(`${width}: route can be reentered without error`, /Siri/i.test(await page.locator('h1').innerText()) && errors.length === 0, errors);
     await page.goto(base + '#/about');

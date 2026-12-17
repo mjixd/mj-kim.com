@@ -38,13 +38,13 @@ async function mockClipboard(page) {
     page.on('pageerror', error => errors.push(error.message));
     await mockClipboard(page);
     await page.goto(base);
-    const routes = await page.locator('a[href^="#/work/"]').evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('href')))]);
+    const routes = await page.locator('a[href^="/work/"]').evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('href')))]);
     check(`${width}: all project routes discovered`, routes.length >= 4, routes);
     await page.goto(base + '#/about');
     const aboutLinks = await page.locator('a[href^="mailto:"]').evaluateAll(nodes => nodes.map(node => ({ href: node.getAttribute('href'), text: node.textContent })));
     check(`${width}: About contact links display and target new email`, aboutLinks.length >= 2 && aboutLinks.every(link => link.href.startsWith('mailto:' + email) && link.text.includes(email)), aboutLinks);
     for (const route of routes) {
-      await page.goto(base + route);
+      await page.goto(new URL(route, base).href);
       await page.locator('.pager').waitFor();
       const geometry = await page.evaluate(() => {
         const pager = document.querySelector('.pager .wrap');
@@ -68,7 +68,7 @@ async function mockClipboard(page) {
         await settle(page);
         const calls = await page.evaluate(() => copyProbe.calls);
         const message = await feedback(page);
-        check(`${width} ${route}: control ${index} copies exact email and announces English success`, calls.length === before + 1 && calls.at(-1) === email && success(message) && !/[가-힣]/.test(message) && new URL(page.url()).hash === route, { calls: calls.slice(before), message });
+        check(`${width} ${route}: control ${index} copies exact email and announces English success`, calls.length === before + 1 && calls.at(-1) === email && success(message) && !/[가-힣]/.test(message) && new URL(page.url()).pathname === route, { calls: calls.slice(before), message });
       }
     }
     // Native keyboard activation, repeat use, and real router transitions.
@@ -140,9 +140,9 @@ async function mockClipboard(page) {
     const nativeContext = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], reducedMotion: 'reduce' });
     const nativePage = await nativeContext.newPage();
     await nativePage.goto(base);
-    const nativeRoutes = await nativePage.locator('a[href^="#/work/"]').evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('href')))]);
+    const nativeRoutes = await nativePage.locator('a[href^="/work/"]').evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('href')))]);
     for (const route of nativeRoutes) {
-      await nativePage.goto(base + route);
+      await nativePage.goto(new URL(route, base).href);
       const controls = nativePage.locator('.deck-band .btn, .deck-strip .thumb');
       for (let index = 0; index < await controls.count(); index++) {
         await nativePage.evaluate(() => navigator.clipboard.writeText('clipboard sentinel'));

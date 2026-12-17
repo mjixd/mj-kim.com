@@ -25,7 +25,7 @@ async function movement(page, canvas, label, expected) {
     }
   });
   await page.goto(base+'#/');
-  const card = page.locator('a[href="#/work/line"]').first();
+  const card = page.locator('a[href="/work/line"]').first();
   await card.scrollIntoViewIfNeeded(); await pause(page);
   const canvas = card.locator('canvas');
   check('home Siri card restores exactly one live waveform', await canvas.count() === 1, await canvas.count());

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<title>Minjung Kim</title>
+<script>
+// GitHub Pages serves directories without a rewrite layer. Only the main app measures visits.
+const path = '/work/domino-mydata';
+try {
+  if (localStorage.getItem('mj-analytics-excluded') !== '1') sessionStorage.setItem('portfolio-entry', JSON.stringify({path, referrer:document.referrer}));
+} catch {}
+location.replace('/' + location.search + '#' + path);
+</script>
+<a href="/#/work/domino-mydata">Continue to the portfolio</a>
+</html>

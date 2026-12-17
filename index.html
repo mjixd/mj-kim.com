@@ -3,10 +3,11 @@
 <head>
 <meta name="robots" content="noindex, nofollow, noimageindex">
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minjung Kim</title>
 <!-- Route-owned GA measurement; local and excluded browsers do not send. -->
-<script src="analytics.js?v=1"></script>
+<script src="analytics.js?v=2"></script>
 
 <meta name="description" content="Minjung Kim. AI-native product design, strategy, and the systems that make them. 15 years across Meta HQ, Samsung, NAVER, LINE, and a founding role at a startup.">
 <link rel="canonical" href="https://mj-kim.com/">
@@ -327,10 +328,10 @@
 <body>
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#/" aria-label="Minjung Kim"><span class="brand-word brand-current" aria-hidden="true">Minjung Kim</span><span class="brand-word brand-next" aria-hidden="true"></span></a>
+    <a class="brand" href="/" aria-label="Minjung Kim"><span class="brand-word brand-current" aria-hidden="true">Minjung Kim</span><span class="brand-word brand-next" aria-hidden="true"></span></a>
     <nav class="links" aria-label="Primary">
-      <a href="#/" data-nav="home">Work</a>
-      <a href="#/about" data-nav="about">About</a>
+      <a href="/" data-nav="home">Work</a>
+      <a href="/about" data-nav="about">About</a>
       <button type="button" class="theme" id="themeBtn" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode"><span class="eclipse" aria-hidden="true"><span class="core"><span class="sun"></span></span><span class="moon"></span></span></button>
     </nav>
   </div>
@@ -767,7 +768,7 @@ function renderHome(){
     </section>
     <section class="strips" id="work" aria-label="Selected work">
       ${CASES.map((c,i) => `
-        <a class="strip" href="#/work/${c.slug}">
+        <a class="strip" data-card-id="${c.slug}" data-card-position="${i+1}" href="/work/${c.slug}">
           ${c.slug==='line' ? SiriStory.renderCover() : kvHTML({from:c.kvHomeFrom||c.blocks[2].from, src:c.kvHome||'', srcset:c.kvHomeSrcset, sizes:c.kvHomeSizes, alt:c.kvHomeAlt||''}, 'wide')}
           <div class="ed">
             <div class="ed-grid wrap">
@@ -977,8 +978,8 @@ function renderCase(slug){
     </section>` : ''}
     <nav class="pager" aria-label="Case navigation">
       <div class="wrap">
-        <a class="prev" href="#/work/${prev.slug}"><small>← Previous</small><strong>${esc(prev.footerTitle || prev.title)}</strong></a>
-        <a class="next" href="#/work/${next.slug}"><small>Next →</small><strong>${esc(next.footerTitle || next.title)}</strong></a>
+        <a class="prev" href="/work/${prev.slug}"><small>← Previous</small><strong>${esc(prev.footerTitle || prev.title)}</strong></a>
+        <a class="next" href="/work/${next.slug}"><small>Next →</small><strong>${esc(next.footerTitle || next.title)}</strong></a>
       </div>
     </nav>`;
   window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
@@ -1040,17 +1041,22 @@ function renderAbout(){
 /* ============================================================
    ROUTER
    ============================================================ */
+// Accept previously shared hash links, including retired deck previews.
+function portfolioPath(){
+  const legacy = location.hash.match(/^#\/?(work\/.*|about\/?|)$/);
+  const path = (legacy ? '/' + legacy[1] : location.pathname).split(/[?#]/)[0];
+  if (/^\/about\/?$/.test(path)) return '/about';
+  const slug = path.match(/^\/work\/([^/]+)/)?.[1];
+  if (slug === 'domino-mydata') return '/work/domino-mvp';
+  return CASES.some(c => c.slug === slug) ? '/work/' + slug : '/';
+}
 function route(){
   window.PortfolioAnalytics?.beginRoute();
-  let h = location.hash.replace(/^#\/?/, '');
-  // Old deck URLs now return to the public project preview.
-  if (h === 'work/domino-mydata' || h.startsWith('work/domino-mydata/')) {
-    h = 'work/domino-mvp';
-  }
-  if (/^work\/[^/]+\/deck(?:\/|$)/.test(h)) h = h.split('/').slice(0,2).join('/');
-  if ('#/' + h !== location.hash && h.startsWith('work/')) history.replaceState(null, '', '#/' + h);
-  const slug = h.startsWith('work/') ? h.slice(5).split('/')[0] : null;
-  const trackedPath = slug && CASES.some(c => c.slug === slug) ? '/work/' + slug : h === 'about' ? '/about' : '/';
+  const trackedPath = portfolioPath();
+  const h = trackedPath.slice(1);
+  const address = trackedPath + location.search;
+  if (location.pathname !== trackedPath || location.hash) history.replaceState(null, '', address);
+  document.querySelector?.('link[rel="canonical"]')?.setAttribute('href', 'https://mj-kim.com' + trackedPath);
   stopMorph();
   stopCarousel();
   stopSlideVideos();
@@ -1071,7 +1077,9 @@ function route(){
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (h === 'about' ? 'about' : 'home')));
   window.PortfolioAnalytics?.endRoute(trackedPath, document.title);
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+// A hash change can follow popstate after the URL was already normalized.
+window.addEventListener('hashchange', () => { if (location.hash) route(); });
 const headerMorph={active:false,showRole:false,roleIndex:0,timer:0,raf:0};
 function resetHeaderMorph(){
   clearTimeout(headerMorph.timer);cancelAnimationFrame(headerMorph.raf);
@@ -1229,15 +1237,16 @@ function startMorph(){
   document.fonts && document.fonts.ready.then(relayout);
 }
 
-// nav links: route programmatically so clicks work in any host (and re-render if hash is unchanged)
-document.querySelectorAll('.nav a[href^="#/"]').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault(); const t = a.getAttribute('href');
-  if (location.hash === t) route(); else { location.hash = t; }
-}));
-// delegated: any in-app link (cards, pager) also routes programmatically
+// Native new tabs, downloads and modified clicks must still work.
 document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a || a.closest('.nav')) return;
-  e.preventDefault(); const t = a.getAttribute('href'); if (location.hash === t) route(); else location.hash = t;
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  const link = e.target.closest?.('a[href]');
+  if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
+  if (!/^\/(?:about|work\/[^/]+)?$/.test(link.pathname) || link.hash) return;
+  e.preventDefault();
+  if (link.href !== location.href) history.pushState(null, '', link.href);
+  route();
+  window.scrollTo({top:0, behavior:'instant'});
 });
 // Case-study requests copy the contact address without leaving the page.
 const contactEmail = 'mkim181@sva.edu';

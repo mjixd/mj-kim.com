@@ -32,8 +32,8 @@
     }
     if (page && active()) started = now;
   }
-  // A card must stay visible for a full second, once per home visit.
-  const viewed = new Set(), timers = new Map(), played = new Set();
+  // A quick pass may precede a sustained view on a later scroll.
+  const passed = new Set(), viewed = new Set(), timers = new Map(), played = new Set();
   let cards = [];
   function cardFields(card) {
     const {cardId, cardPosition} = card.dataset;
@@ -46,24 +46,31 @@
     return rect.height > 0 && visible >= Math.min(rect.height, innerHeight) / 2;
   }
   function stopCards() {
-    for (const timer of timers.values()) clearTimeout(timer);
+    for (const timer of timers.values()) clearTimeout(timer.handle);
     timers.clear();
   }
-  function checkCards() {
+  function checkCards(scrolling) {
     if (!cards.length) return;
     if (!active()) return stopCards();
     for (const card of cards) {
       if (viewed.has(card.dataset.cardId)) continue;
+      const timer = timers.get(card);
       if (!visibleEnough(card)) {
-        clearTimeout(timers.get(card));
+        if (!timer) continue;
+        clearTimeout(timer.handle);
+        const id = card.dataset.cardId;
+        if (scrolling && !passed.has(id) && performance.now() - timer.start < 1000) {
+          passed.add(id);
+          emit('project_card_pass', cardFields(card));
+        }
         timers.delete(card);
-      } else if (!timers.has(card)) {
-        timers.set(card, setTimeout(() => {
+      } else if (!timer) {
+        timers.set(card, {start:performance.now(), handle:setTimeout(() => {
           timers.delete(card);
           if (!active() || !card.isConnected || !visibleEnough(card)) return;
           viewed.add(card.dataset.cardId);
           emit('project_card_view', cardFields(card));
-        }, 1000));
+        }, 1000)});
       }
     }
   }
@@ -75,8 +82,8 @@
     emit('video_play', {video_title:id, playback_type:video.controls ? 'controls_available' : 'automatic'});
   }
   let videos = [];
-  function checkVisible() {
-    checkCards();
+  function checkVisible(event) {
+    checkCards(event?.type === 'scroll');
     for (const video of videos) recordVideo(video);
   }
   window.PortfolioAnalytics = {
@@ -97,6 +104,7 @@
         page = {page_path: path, page_title: title,
           page_location: location.origin + path + (!page && campaign.size ? '?' + campaign : ''), page_referrer: referrer,
           project_id: path.startsWith('/work/') ? path.slice(6) : path === '/about' ? 'about' : 'home'};
+        passed.clear();
         viewed.clear();
         played.clear();
         depths = new Set();

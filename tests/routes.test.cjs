@@ -62,7 +62,7 @@ for (const [url, expected, heading] of [
   });
 }
 
-test('home card counts sustained visibility, then click and history visits', async t => {
+async function openHomeCard(t) {
   const page = await open(t, '/');
   const card = page.locator('.strip').nth(1);
   const show = fraction => card.evaluate((element, fraction) => {
@@ -72,6 +72,38 @@ test('home card counts sustained visibility, then click and history visits', asy
   const views = async () => (await events(page, 'project_card_view')).filter(e => e.card_id === 'domino-mvp');
   await page.setViewportSize({ width: 1200, height: 420 });
   assert.ok(await card.evaluate(element => element.offsetHeight > innerHeight));
+  return { page, card, show, views };
+}
+
+async function passes(page) {
+  return (await events(page, 'project_card_pass')).filter(e => e.card_id === 'domino-mvp');
+}
+
+test('quick scroll passes once per home visit and still allows a later view', async t => {
+  const { page, show, views } = await openHomeCard(t);
+  const scroll = async fraction => {
+    await show(fraction);
+    await page.waitForTimeout(120);
+  };
+  await scroll(0.4);
+  await scroll(0.2);
+  await scroll(0.5);
+  assert.deepEqual(await passes(page), []);
+  await scroll(0.4);
+  assert.deepEqual((await passes(page)).map(e => [e.card_position, e.content_group]),
+    [[2, '2 · domino-mvp']]);
+  await scroll(0.6);
+  await scroll(0.4);
+  await page.waitForTimeout(1100);
+  assert.equal((await passes(page)).length, 1);
+  assert.deepEqual(await views(), []);
+  await show(0.6);
+  await page.waitForTimeout(1150);
+  assert.equal((await views()).length, 1);
+});
+
+test('home card counts sustained visibility, then click and history visits', async t => {
+  const { page, card, show, views } = await openHomeCard(t);
   await show(0.4);
   await page.waitForTimeout(1150);
   assert.equal((await views()).length, 0);
@@ -131,11 +163,13 @@ test('blur resets the card timer and renewed visibility counts once per home vis
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.waitForTimeout(600);
   assert.deepEqual(await groups(), []);
+  assert.deepEqual(await passes(page), []);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.waitForTimeout(1150);
   assert.deepEqual(await groups(), ['2 · domino-mvp']);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(100);
+  assert.deepEqual(await passes(page), []);
   await show();
   await page.waitForTimeout(1150);
   assert.deepEqual(await groups(), ['2 · domino-mvp']);

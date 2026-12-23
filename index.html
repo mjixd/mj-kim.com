@@ -171,6 +171,14 @@
   /* Credits always occupy their own line in small italic type. */
   p.source-credit, .slide p.source-credit, p.siri-source{font-size:12px;font-style:italic;font-weight:400;line-height:1.6;margin-top:8px;}
   .slide p{ margin:18px auto 0; font-size:clamp(17px,1.8vw,21px); line-height:1.45; color:var(--muted); max-width:58ch; }
+  .campus{ display:grid; grid-template-columns:1fr 1.35fr; align-items:center; gap:clamp(32px,5vw,72px); }
+  .campus h2{ font-size:clamp(32px,3.35vw,46px); line-height:1.1; letter-spacing:-.03em; margin:0; text-wrap:balance; }
+  .campus p{ font-size:clamp(17px,1.4vw,20px); color:var(--muted); line-height:1.5; margin:18px 0 0; text-wrap:pretty; }
+  .campus figure{ margin:0; }
+  .campus img{ display:block; width:100%; height:auto; border-radius:var(--radius); }
+  .campus figcaption{ font-size:12px; color:var(--muted); margin-top:10px; }
+  .campus a,.row a.campus-source{ text-decoration:underline; text-underline-offset:3px; }
+  @media(max-width:900px){ .campus{ grid-template-columns:1fr; max-width:760px; } }
   .slide-detail{max-width:760px;margin:clamp(32px,4vw,48px) auto 0;text-align:center;}
   .slide-detail h3{margin:0;font-size:clamp(18px,2vw,22px);line-height:1.3;font-weight:600;}
   .slide .slide-detail p{max-width:none;margin-top:12px;font-size:clamp(15px,1.4vw,17px);line-height:1.6;}
@@ -363,14 +371,16 @@
    Each kv has `src` (image URL or data URI): leave "" to show the placeholder.
    `from` notes which deck slide the visual comes from.
    ============================================================ */
+const smartScoreSource = 'https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EC%84%9C%EC%9A%B8-rd-%EC%BA%A0%ED%8D%BC%EC%8A%A4-%EA%B5%AD%EB%82%B4-%EC%B5%9C%EC%B4%88-%EA%B8%80%EB%A1%9C%EB%B2%8C-%EC%8A%A4%EB%A7%88%ED%8A%B8%EB%B9%8C';
 const CASES = [
   { slug:'samsung', meta:'Samsung Electronics Co., Ltd.', title:'B2B AI Agent & Mobile AI Office', homeTitle:'B2B AX · AI-readable Systems', line:'Connected B2B workspaces, powered by design systems that AI can read and use. Shared design tokens, component-driven development, and validation carry design standards into working HTML and Three.js prototypes for direct use by engineering.',
     kvHome:'assets/covers/cover_ces.png', kvHomeAlt:'CES 2025 AI Office exhibit with an architectural model and digital twin display',
     kvHero:'assets/decks/EN · 03.png',
-    accent:'#06bfff', stat:{n:'90.2%', l:'design-token adoption across 179 CSS files'},
+    accent:'#06bfff', stat:{n:'South Korea’s first SmartScore Platinum', l:'Building C · Samsung Seoul R&D Campus'},
     lead:'Samsung\u2019s B2B AI platform spans SmartThings Pro.AI and Digital Twin AI. I led the AI Office experience and the mobile transition, bringing connected devices, workplace services, and on-site decisions into one workspace.',
     role:'Role · AI product strategy, design systems & engineering alignment · 2024–present',
-    stats:[['90.2%','App-wide token adoption across 179 CSS files · Dec 9, 2026'],['97.8%','Token adoption in the same two pilot widgets, up from 52.0% after the two-week PoC'],['CES 2025','AI Office mobile prototype, from brief to exhibit in 3 months']],
+    impactSource:{label:'Samsung Newsroom Korea · SmartScore Platinum ↗', href:smartScoreSource},
+    stats:[['Korea’s first','SmartScore Platinum · Building C, Seoul R&D Campus'],['90.2%','App-wide token adoption across 179 CSS files · Dec 9, 2026'],['97.8%','Token adoption in the same two pilot widgets, up from 52.0% after the two-week PoC'],['CES 2025','AI Office mobile prototype, from brief to exhibit in 3 months']],
     blocks:[
       {tag:'Delivery', h:'Complex data, clear decisions, on site', p:'Dense energy and space data compressed into a mobile decision surface. Partner, engineering, and business requirements converged through weekly CTO·VP reviews and shipped as the AI Office prototype at CES 2025.', src:'assets/covers/cover_ces.png', alt:'CES 2025 AI Office exhibit with an architectural model and digital twin display'},
       {tag:'Connected experience', h:'One agent experience, from mobile to the building', beforeStory:true, headingAnimation:{src:'assets/samsung-ai-stars.webp', still:'assets/samsung-ai-stars-still.webp'}, links:[{label:'SmartThings Pro',href:'https://www.samsung.com/us/business/industries/smartthings-pro/'},{label:'AI Office',href:'https://www.youtube.com/watch?v=lZKKYWmgISg&t=2s'},{label:'Digital Twin',href:'https://www.youtube.com/watch?v=vph6Vr9yrmA'}], p:'I extended the AI Agent experience from SmartThings Pro AI Office on mobile into Digital Twin, using the same design system. I retained familiar mobile interactions while adapting the experience to Unity and its web-view interface, so users could interact with the agent while keeping the building navigation in view. Connected to the 3D building and AR experience, the agent can navigate to a floor or zone, inspect equipment, review energy consumption, and simulate energy-saving plans in response to a request.', textOnly:true, detail:{h:'A shared foundation across the entire web view', p:'The shift from Unity to web views created an opportunity to establish a shared design system. In H2 2026, the 3D map remained in Unity while the surrounding interfaces moved to web views. I led the definition of shared design tokens and their adoption in a component-driven development workflow, aligning design and engineering on an AI-assisted transition to a reusable component library.', disclaimer:'The current production AI Agent screens are under NDA and are not shown here. The linked public materials show earlier versions, so their UI may differ from the current improved prototype.'}},
@@ -914,6 +924,22 @@ function bindSolutionAccordion(){
     stopSolutionStory = () => {};
   };
 }
+function campusStory(){
+  return `<section class="band" aria-labelledby="campus-title">
+    <div class="campus wrap">
+      <div>
+        <h2 id="campus-title">Designing from the control room</h2>
+        <p>My office was at Samsung’s Seoul R&amp;D Campus in Umyeon. As I designed the b.IoT Digital Twin interface, I went downstairs to the control room to see firsthand how operators monitored equipment across the building.</p>
+        <p>Building C on that same campus scored 91 points and became the first building in South Korea to earn SmartScore Platinum, WiredScore’s highest rating. Samsung credited both b.IoT Digital Twin and SmartThings Pro Mobile as key contributors.</p>
+      </div>
+      <figure>
+        <img src="assets/samsung-umyeon-control-room.webp" width="1600" height="902" loading="lazy" decoding="async" alt="An operator monitoring building equipment on the b.IoT Digital Twin displays in the Umyeon control room">
+        <figcaption>Photo and reporting by <a href="${smartScoreSource}" target="_blank" rel="noopener noreferrer">Samsung Newsroom Korea ↗</a> · December 23, 2026</figcaption>
+      </figure>
+    </div>
+  </section>`;
+}
+
 function renderCase(slug){
   const i = CASES.findIndex(c => c.slug === slug);
   if (i < 0) return renderHome();
@@ -954,7 +980,7 @@ function renderCase(slug){
     ${c.slug === 'leadership' ? kvHTML({src:c.kvHero,alt:c.kvHeroAlt},'leadership-hero-visual') : ''}
     ${c.slug === 'meta' ? kvHTML({src:c.kvHero,alt:c.kvHeroAlt,request:c.slug},'meta-hero-visual') : ''}
     ${c.blocks.map((b, k) => b.beforeStory ? renderBlock(b, k) : '').join('')}
-    ${c.slug === 'samsung' ? SamsungStory.render() + SamsungStory.renderWorkspace() : ''}
+    ${c.slug === 'samsung' ? SamsungStory.render() + SamsungStory.renderWorkspace() + campusStory() : ''}
     ${c.slug === 'domino-mvp' ? DominoZoom.render() : ''}
     ${c.background ? DominoBackground.render(esc(c.background)) : ''}
     ${c.blocks.map((b, k) => b.beforeStory ? '' : renderBlock(b, k)).join('')}
@@ -1015,7 +1041,7 @@ function renderAbout(){
       </div>
       <h2 class="about-group-title">Experience</h2>
       <div class="rows" aria-label="Selected impact">
-        <div class="row"><b>Samsung Electronics Co., Ltd.<span class="company-location">South Korea</span></b><p>I established shared design tokens and led their adoption in a component-driven development workflow. A working PoC in two weeks, two engineering training sessions, and adoption by 50 developers across B2B and B2C teams. Recognized by an Executive Vice President for broader reuse.</p></div>
+        <div class="row"><b>Samsung Electronics Co., Ltd.<span class="company-location">South Korea</span></b><p>I designed for b.IoT Digital Twin and SmartThings Pro Mobile, drawing on visits to the control room at Samsung’s Seoul R&amp;D Campus in Umyeon. Both products helped Building C become the first in South Korea to earn <a class="campus-source" href="${smartScoreSource}" target="_blank" rel="noopener noreferrer">SmartScore Platinum ↗</a>.<br><br>I established shared design tokens and led their adoption in a component-driven development workflow. A working PoC in two weeks, two engineering training sessions, and adoption by 50 developers across B2B and B2C teams. Recognized by an Executive Vice President for broader reuse.</p></div>
         <div class="row"><b>FastForward, Inc. (Domino)<span class="company-location">South Korea</span></b><p>D7 retention +153.84% (8.47% \u2192 21.5%) and DAU 3\u00d7 after an account-centric product decision. \u20a910B (about $7M) raised with design cited by the lead investor.</p></div>
         <div class="row"><b>Meta Platforms, Inc.<span class="company-location">United States</span></b><p>Manager WAP +195.65% (2.3% \u2192 6.8%) and D7 retention +33.94% (49.8% \u2192 66.7%) for the 1:1 tool inside Enterprise Engineering.</p></div>
         <div class="row"><b>LINE Plus Corp.<span class="company-location">South Korea</span></b><p>Selected UI designer for an onsite private lab at Apple during WWDC 2016, working on pre-release SiriKit integration for LINE. Supported the CLOVA voice assistant app and led LINE UX Task Force usability studies in Tokyo and Taipei.</p></div>

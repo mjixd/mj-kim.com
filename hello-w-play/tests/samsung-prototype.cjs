@@ -34,23 +34,40 @@ async function clickControl(frame, selector) {
 }
 async function exercise(frame,label) {
   await ready(frame);
+  const options=await frame.locator('select[data-binding]').evaluateAll(selects=>
+    selects.map(s=>Array.from(s.options,o=>[o.value,o.label])));
+  for(const [index,group] of [[0,'bg'],[1,'fg']]){
+    const colors=options[index];
+    check(label+': only semantic/'+group+' colors with short labels',
+      colors.every(([key,text])=>text.startsWith(group+'/')&&key==='semantic/'+text)&&
+      ['primary','secondary'].every(name=>colors.some(([,text])=>text===group+'/'+name)),colors);
+  }
+  const radiusScale=[...Array.from({length:24},(_,i)=>'radius/'+(2*i+2)),'radius/full'];
+  const spacing=['spacing/2',...Array.from({length:50},(_,i)=>'spacing/'+(4*i+4))];
+  for(const [index,scale] of [[2,radiusScale],[3,spacing],[4,spacing]]){
+    const choices=options[index];
+    check(label+': exact ordered scale for token '+index,
+      choices.length===scale.length&&choices.every(([key,text],i)=>
+        key===scale[i]&&text===(key==='radius/full'?'radius/999 full':key)),choices);
+  }
   const baseline=Number(await frame.locator('#score').textContent());
   const initialRadius=await value(frame,'borderRadius'),initialPadding=await value(frame,'paddingTop');
-  check(label+': baseline has real rendered dashboard and bounded score',baseline>0&&baseline<=100&&parseFloat(initialRadius)>0,{baseline,initialRadius,initialPadding});
+  check(label+': baseline has real rendered dashboard and bounded score',baseline>0&&baseline<=100&&initialRadius==='6px',{baseline,initialRadius,initialPadding});
   await clickControl(frame,'[data-tab="css"]');
   const source=await frame.locator('#editor').inputValue();
-  await frame.locator('#token-2').selectOption('radius/large');
-  await frame.waitForFunction(()=>!document.querySelector('#tokenEvidence').hidden&&document.querySelector('#tokenEvidence').textContent.includes('radius/large'));
+  await frame.locator('#token-2').selectOption('radius/24');
+  await frame.waitForFunction(()=>!document.querySelector('#tokenEvidence').hidden&&document.querySelector('#tokenEvidence').textContent.includes('radius/24'));
   await ready(frame);
   const changed=Number(await frame.locator('#score').textContent()),radius=await value(frame,'borderRadius');
   check(label+': changing radius updates real preview',radius==='24px'&&radius!==initialRadius,{radius,initialRadius});
   const changedSource=await frame.locator('#editor').inputValue();
-  check(label+': source records selected token',changedSource!==source&&changedSource.includes('border-radius: var(--radius-large)'),changedSource.slice(-300));
+  check(label+': source records selected token',changedSource!==source&&changedSource.includes('border-radius: var(--radius-24)'),changedSource.slice(-300));
   check(label+': mismatch lowers score and produces evidence',changed<baseline&&(await frame.locator('#results').innerText()).includes('FAILED'),{baseline,changed});
   await clickControl(frame,'#analyze');await ready(frame);
   check(label+': repeated QA is deterministic',Number(await frame.locator('#score').textContent())===changed);
-  await frame.locator('#token-3').selectOption('spacing/xs');
-  await frame.waitForFunction(()=>document.querySelector('#tokenEvidence').textContent.includes('spacing/xs'));await ready(frame);
+  await frame.locator('#token-3').selectOption('spacing/8');
+  await frame.waitForFunction(()=>document.querySelector('#tokenEvidence').textContent.includes('spacing/8'));await ready(frame);
+  check(label+': source records numeric padding',(await frame.locator('#editor').inputValue()).includes('padding: var(--spacing-8)'));
   check(label+': second independent token changes preview and worsens conformance',await value(frame,'paddingTop')==='8px'&&Number(await frame.locator('#score').textContent())<changed,{padding:await value(frame,'paddingTop'),score:await frame.locator('#score').textContent()});
   await clickControl(frame,'#restore');
   await frame.waitForFunction(()=>document.querySelector('#tokenEvidence').textContent.includes('Baseline restored'));await ready(frame);
@@ -73,7 +90,7 @@ async function exercise(frame,label) {
       await scene.scrollIntoViewIfNeeded();
       const surface=scene.locator('iframe');await surface.scrollIntoViewIfNeeded();
       const info=await scene.evaluate(root=>({text:root.textContent,background:getComputedStyle(root).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth+1,rect:root.getBoundingClientRect().toJSON(),width:innerWidth,images:[...root.querySelectorAll('img')].map(i=>i.src)}));
-      check(width+': black section and automation explanations survive',info.background==='rgb(0, 0, 0)'&&info.text.includes('Define the automation boundary')&&info.text.includes('human')&&info.text.includes('baseline'),info);
+      check(width+': black section and automation explanations survive',info.background==='rgb(0, 0, 0)'&&info.text.includes('Defining the automation boundary.')&&info.text.includes('human')&&info.text.includes('baseline'),info);
       check(width+': original deck screenshots replaced without page overflow',!info.images.some(s=>/EN.*0[89]/.test(decodeURI(s)))&&!info.overflow&&Math.abs(info.rect.x)<2&&Math.abs(info.rect.width-width)<2,info);
       const link=scene.locator('a[target="_blank"]');
       check(width+': full-view prototype link is keyboard reachable and matches embedded app',await link.count()===1&&await link.getAttribute('href')===await surface.getAttribute('src')&&await link.isVisible());
@@ -96,7 +113,7 @@ async function exercise(frame,label) {
       check(width+': route reentry creates exactly one prototype',await scene.locator('iframe').count()===1);
       await scene.scrollIntoViewIfNeeded();await surface.scrollIntoViewIfNeeded();
       const replacement=await (await surface.elementHandle()).contentFrame();await ready(replacement);
-      check(width+': route reentry resets previous experiment',await replacement.locator('#token-2').inputValue()==='radius/medium');
+      check(width+': route reentry resets previous experiment',await replacement.locator('#token-2').inputValue()==='radius/6');
       await page.close();
     }
     check('no uncaught browser errors',errors.length===0,errors);

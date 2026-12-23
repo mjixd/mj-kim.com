@@ -13,8 +13,8 @@ function check(name, pass, actual) { checks.push({name,pass:Boolean(pass),actual
 async function ready(frame) {
   await frame.waitForFunction(() => /^\d+$/.test(document.querySelector('#score')?.textContent||'') && !document.querySelector('#analyze')?.disabled);
 }
-async function value(frame, property) {
-  return frame.frameLocator('#liveFrame').locator('.metric-card').first().evaluate((el,p)=>getComputedStyle(el)[p],property);
+async function value(frame, property, selector=".metric-card") {
+  return frame.frameLocator('#liveFrame').locator(selector).first().evaluate((el,p)=>getComputedStyle(el)[p],property);
 }
 async function clickControl(frame, selector) {
   // Center embedded controls in the host viewport before a real pointer click.
@@ -34,22 +34,34 @@ async function clickControl(frame, selector) {
 }
 async function exercise(frame,label) {
   await ready(frame);
-  const options=await frame.locator('select[data-binding]').evaluateAll(selects=>
-    selects.map(s=>Array.from(s.options,o=>[o.value,o.label])));
+  const controls=frame.locator('#tokenControls select');
+  const options=await controls.evaluateAll(selects=>
+    selects.map(s=>Array.from(s.options).filter(o=>!o.disabled||o.value).map(o=>[o.value,o.label])));
+  check(label+': one Spacing control combines padding and gap',options.length===6&&
+    options.filter(group=>group.some(([key])=>key.startsWith('spacing/'))).length===1&&
+    await controls.nth(3).getAttribute('aria-label').then(name=>/^Spacing\b/i.test(name)));
   for(const [index,group] of [[0,'bg'],[1,'fg']]){
     const colors=options[index];
     check(label+': only semantic/'+group+' colors with short labels',
       colors.every(([key,text])=>text.startsWith(group+'/')&&key==='semantic/'+text)&&
-      ['primary','secondary'].every(name=>colors.some(([,text])=>text===group+'/'+name)),colors);
+      ['primary','secondary',...(group==='bg'?['elevated','dimmed']:['positive'])].every(name=>colors.some(([,text])=>text===group+'/'+name)),colors);
   }
   const radiusScale=[...Array.from({length:24},(_,i)=>'radius/'+(2*i+2)),'radius/full'];
   const spacing=['spacing/2',...Array.from({length:50},(_,i)=>'spacing/'+(4*i+4))];
-  for(const [index,scale] of [[2,radiusScale],[3,spacing],[4,spacing]]){
+  for(const [index,scale] of [[2,radiusScale],[3,spacing]]){
     const choices=options[index];
     check(label+': exact ordered scale for token '+index,
       choices.length===scale.length&&choices.every(([key,text],i)=>
         key===scale[i]&&text===(key==='radius/full'?'radius/999 full':key)),choices);
   }
+  const sizes=options[4].map(([,text])=>Number(text.replace(/px$/,'')));
+  check(label+': numeric Typography sizes from 10 to 48 including 36',
+    sizes[0]===10&&sizes.at(-1)===48&&sizes.includes(36)&&sizes.every((size,i)=>Number.isInteger(size)&&(!i||size>sizes[i-1])),sizes);
+  check(label+': three named weights',options[5].map(([,text])=>text).join(',')==='Regular (400),Semibold (600),Bold (700)',options[5]);
+  const gap=()=>value(frame,'rowGap','.metrics');
+  const type=async()=>Promise.all(['fontSize','fontWeight'].map(p=>value(frame,p,'.metric-value:not(.target-value)')));
+  const initialType=await type();
+  check(label+': independent default spacing',await gap()==='12px'&&await value(frame,'paddingTop')==='20px');
   const baseline=Number(await frame.locator('#score').textContent());
   const initialRadius=await value(frame,'borderRadius'),initialPadding=await value(frame,'paddingTop');
   check(label+': baseline has real rendered dashboard and bounded score',baseline>0&&baseline<=100&&initialRadius==='6px',{baseline,initialRadius,initialPadding});
@@ -65,14 +77,38 @@ async function exercise(frame,label) {
   check(label+': mismatch lowers score and produces evidence',changed<baseline&&(await frame.locator('#results').innerText()).includes('FAILED'),{baseline,changed});
   await clickControl(frame,'#analyze');await ready(frame);
   check(label+': repeated QA is deterministic',Number(await frame.locator('#score').textContent())===changed);
-  await frame.locator('#token-3').selectOption('spacing/8');
+  await controls.nth(3).selectOption('spacing/8');
   await frame.waitForFunction(()=>document.querySelector('#tokenEvidence').textContent.includes('spacing/8'));await ready(frame);
   check(label+': source records numeric padding',(await frame.locator('#editor').inputValue()).includes('padding: var(--spacing-8)'));
   check(label+': second independent token changes preview and worsens conformance',await value(frame,'paddingTop')==='8px'&&Number(await frame.locator('#score').textContent())<changed,{padding:await value(frame,'paddingTop'),score:await frame.locator('#score').textContent()});
+  check(label+': spacing also updates metrics gap',await gap()==='8px');
+  async function choose(index,token){
+    await controls.nth(index).selectOption(token);
+    await ready(frame);
+  }
+  for(const [index,selector,property,names] of [
+    [0,'.metric-card','backgroundColor',['bg/elevated','bg/dimmed']],
+    [1,'.scene-nav input:checked + span','color',['fg/positive']]
+  ]){
+    const seen=new Set([await value(frame,property,selector)]);
+    for(const name of names){
+      await choose(index,'semantic/'+name);
+      const color=await value(frame,property,selector);
+      check(label+': '+name+' renders a distinct color',!seen.has(color),color);
+      seen.add(color);
+    }
+  }
+  for(const [size,weight,expected] of [[10,'regular','400'],[48,'bold','700'],[36,'semibold','600']]){
+    await choose(4,'font/size/'+size);
+    await choose(5,'font/weight/'+weight);
+    const actual=await type();
+    check(label+': preview renders '+size+'px '+weight,actual[0]===size+'px'&&actual[1]===expected,actual);
+  }
   await clickControl(frame,'#restore');
   await frame.waitForFunction(()=>document.querySelector('#tokenEvidence').textContent.includes('Baseline restored'));await ready(frame);
   await clickControl(frame,'#analyze');await ready(frame);
   check(label+': restore and re-QA return original rendered values and score',Number(await frame.locator('#score').textContent())===baseline&&await value(frame,'borderRadius')===initialRadius&&await value(frame,'paddingTop')===initialPadding,{score:await frame.locator('#score').textContent(),radius:await value(frame,'borderRadius'),padding:await value(frame,'paddingTop')});
+  check(label+': restore resets gap and typography',await gap()==='12px'&&(await type()).join()===initialType.join());
   const results=await frame.locator('#results').innerText(),coverage=await frame.locator('.coverage').innerText();
   check(label+': unresolved human judgments remain REVIEW after restore',results.includes('REVIEW')&&results.includes('human review')&&coverage.includes('full WCAG compliance'),{results:results.slice(0,300),coverage});
 }

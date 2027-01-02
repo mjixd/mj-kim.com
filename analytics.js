@@ -37,7 +37,7 @@
   let cards = [];
   function cardFields(card) {
     const {cardId, cardPosition} = card.dataset;
-    return {card_id:cardId, card_position:Number(cardPosition), content_group:cardPosition + ' · ' + cardId};
+    return {project_id:cardId, card_id:cardId, card_position:Number(cardPosition), content_group:cardPosition + ' · ' + cardId};
   }
   function visibleEnough(element) {
     const rect = element.getBoundingClientRect();

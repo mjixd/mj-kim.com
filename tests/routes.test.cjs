@@ -67,7 +67,7 @@ async function openHomeCard(t) {
   const card = page.locator('.strip').nth(1);
   const show = fraction => card.evaluate((element, fraction) => {
     const { top, height } = element.getBoundingClientRect();
-    scrollBy({ top: top - innerHeight + Math.min(height, innerHeight) * fraction, behavior: 'instant' });
+    scrollBy({ top: Math.ceil(top - innerHeight + Math.min(height, innerHeight) * fraction), behavior: 'instant' });
   }, fraction);
   const views = async () => (await events(page, 'project_card_view')).filter(e => e.card_id === 'domino-mvp');
   await page.setViewportSize({ width: 1200, height: 420 });
@@ -90,6 +90,7 @@ test('quick scroll passes once per home visit and still allows a later view', as
   await scroll(0.5);
   assert.deepEqual(await passes(page), []);
   await scroll(0.4);
+  assert.equal((await passes(page))[0].project_id, "domino-mvp");
   assert.deepEqual((await passes(page)).map(e => [e.card_position, e.content_group]),
     [[2, '2 · domino-mvp']]);
   await scroll(0.6);
@@ -113,11 +114,13 @@ test('home card counts sustained visibility, then click and history visits', asy
   await page.waitForTimeout(450);
   const impressions = await views();
   assert.equal(impressions.length, 1);
+  assert.equal(impressions[0].project_id, "domino-mvp");
   assert.equal(impressions[0].card_position, 2);
   await card.click();
   await page.waitForURL(origin + '/work/domino-mvp');
   const clicks = await events(page, 'project_card_click');
   assert.equal(clicks.length, 1);
+  assert.equal(clicks[0].project_id, "domino-mvp");
   assert.equal(clicks[0].card_id, 'domino-mvp');
   assert.equal(clicks[0].card_position, 2);
   await page.goBack();

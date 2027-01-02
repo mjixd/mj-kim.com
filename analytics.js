@@ -15,22 +15,26 @@
     sessionStorage.removeItem('portfolio-entry');
     if (entry && '#' + entry.path === location.hash) entryReferrer = entry.referrer;
   } catch {}
-  let page = null, transitioning = false, started = null, pending = 0, departed = false;
+  let page = null, transitioning = false, started = null, opened = null, departed = false;
   let depths = new Set();
   const active = () => enabled && !transitioning && !departed && document.visibilityState === 'visible' && document.hasFocus();
   const emit = (name, values = {}) => {
     if (enabled && page) window.gtag('event', name, {...page, ...values, send_to: measurementId});
   };
-  function flush() {
-    const now = performance.now();
-    if (started !== null) pending += Math.max(0, now - started);
-    started = null;
-    const elapsed = Math.floor(pending);
-    if (elapsed > 0) {
-      emit('project_engagement', {active_time_ms: elapsed});
-      pending -= elapsed;
-    }
-    if (page && active()) started = now;
+  // Send only new intervals. Rounded endpoints keep millisecond totals additive.
+  const clock = () => Math.round(performance.now());
+  function flush(event) {
+    if (!enabled || !page) return;
+    const now = clock();
+    const elapsed = opened === null ? 0 : Math.max(0, now - opened);
+    const focused = started === null ? 0 : Math.max(0, now - started);
+    if (elapsed || focused) emit('page_timing', {
+      page_elapsed_sec: elapsed / 1000, page_active_sec: focused / 1000
+    });
+    if (focused) emit('project_engagement', {active_time_ms: focused});
+    opened = transitioning || departed ? null : now;
+    started = event?.type !== 'blur' && active() ? now : null;
+    for (const [card, timer] of timers) recordCardTime(card, timer, now);
   }
   // A quick pass may precede a sustained view on a later scroll.
   const passed = new Set(), viewed = new Set(), timers = new Map(), played = new Set();
@@ -45,32 +49,44 @@
     const visible = Math.min(rect.bottom, innerHeight) - Math.max(top, rect.top);
     return rect.height > 0 && visible >= Math.min(rect.height, innerHeight) / 2;
   }
+  function recordCardTime(card, timer, now) {
+    const ms = now - timer.last;
+    if (ms > 0) emit('project_card_timing', {...cardFields(card), card_visible_sec: ms / 1000});
+    timer.last = now;
+  }
+  function stopCard(card, timer, scrolling) {
+    clearTimeout(timer.handle);
+    timers.delete(card);
+    const now = clock();
+    recordCardTime(card, timer, now);
+    const id = card.dataset.cardId;
+    if (scrolling && !viewed.has(id) && !passed.has(id) && now - timer.start < 1000) {
+      passed.add(id);
+      emit('project_card_pass', cardFields(card));
+    }
+  }
   function stopCards() {
-    for (const timer of timers.values()) clearTimeout(timer.handle);
-    timers.clear();
+    for (const [card, timer] of timers) stopCard(card, timer, false);
   }
   function checkCards(scrolling) {
     if (!cards.length) return;
     if (!active()) return stopCards();
     for (const card of cards) {
-      if (viewed.has(card.dataset.cardId)) continue;
       const timer = timers.get(card);
-      if (!visibleEnough(card)) {
-        if (!timer) continue;
-        clearTimeout(timer.handle);
-        const id = card.dataset.cardId;
-        if (scrolling && !passed.has(id) && performance.now() - timer.start < 1000) {
-          passed.add(id);
-          emit('project_card_pass', cardFields(card));
-        }
-        timers.delete(card);
+      if (!card.isConnected || !visibleEnough(card)) {
+        if (timer) stopCard(card, timer, scrolling);
       } else if (!timer) {
-        timers.set(card, {start:performance.now(), handle:setTimeout(() => {
-          timers.delete(card);
-          if (!active() || !card.isConnected || !visibleEnough(card)) return;
-          viewed.add(card.dataset.cardId);
+        const start = clock();
+        const entry = {start, last:start};
+        timers.set(card, entry);
+        const id = card.dataset.cardId;
+        if (viewed.has(id)) continue;
+        entry.handle = setTimeout(() => {
+          if (timers.get(card) !== entry) return;
+          if (!active() || !card.isConnected || !visibleEnough(card)) return stopCard(card, entry, false);
+          viewed.add(id);
           emit('project_card_view', cardFields(card));
-        }, 1000)});
+        }, 1000);
       }
     }
   }
@@ -88,12 +104,12 @@
   }
   window.PortfolioAnalytics = {
     beginRoute() {
-      flush();
+      transitioning = true;
       stopCards();
+      flush();
       cards = [];
       videos = [];
-      transitioning = true;
-      started = null;
+
     },
     endRoute(path, title) {
       transitioning = false;
@@ -108,11 +124,11 @@
         viewed.clear();
         played.clear();
         depths = new Set();
-        pending = 0;
         window.gtag('config', measurementId, {...page, send_page_view: false});
         emit('page_view');
       }
-      started = active() ? performance.now() : null;
+      opened = clock();
+      started = active() ? opened : null;
       cards = path === '/' ? Array.from(document.querySelectorAll?.('[data-card-id]') || []) : [];
       videos = Array.from(document.querySelectorAll?.('main video') || []);
       checkVisible();
@@ -166,7 +182,7 @@
   window.addEventListener('blur', stopCards);
   window.addEventListener('focus', checkVisible);
   document.addEventListener('visibilitychange', checkVisible);
-  const timer = setInterval(flush, 15000);
+  const timer = setInterval(() => { if (active()) flush(); }, 15000);
   window.addEventListener('blur', flush);
   window.addEventListener('focus', flush);
   document.addEventListener('visibilitychange', flush);
@@ -177,7 +193,7 @@
       enabled = false;
       window['ga-disable-' + measurementId] = true;
       started = null;
-      pending = 0;
+      opened = null;
       stopCards();
       clearInterval(timer);
     }

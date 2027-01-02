@@ -201,3 +201,29 @@ test('preference controls persist browser-specific exclusion and inclusion', () 
   elements.get('exclude').click(); assert.equal(storage.get('mj-analytics-excluded'),'1');
   elements.get('include').click(); assert.equal(storage.get('mj-analytics-excluded'),'0');
 });
+
+test('timing deltas preserve fractions across tab changes, repeat exposure and exit', () => {
+  const b = browser();
+  let top = 0;
+  const card = {dataset:{cardId:'meta', cardPosition:'3'}, isConnected:true,
+    getBoundingClientRect:()=>({top, bottom:top+400, height:400})};
+  b.document.getElementById = () => null;
+  b.document.querySelectorAll = q => q === '[data-card-id]' ? [card] : [];
+  b.route('/', 'Home');
+  b.advance(350); top = 600; b.scroll(10);
+  b.advance(150); top = 0; b.scroll(0);
+  b.advance(15000); b.tick();
+  b.advance(250); b.document.focused = false; b.emit('blur');
+  b.advance(5000); b.document.focused = true; b.emit('focus');
+  b.advance(1250); b.route('/about','About');
+  b.advance(900); b.emit('pagehide'); b.emit('pagehide');
+  const totals = key => Math.round(b.events('page_timing').filter(e=>e.page_path==='/')
+    .reduce((sum,e)=>sum+e[key],0)*1000);
+  assert.equal(totals('page_elapsed_sec'),22000);
+  assert.equal(totals('page_active_sec'),17000);
+  const times = b.events('project_card_timing');
+  assert.deepEqual(times.map(e=>e.card_visible_sec),[0.35,15,0.25,1.25]);
+  assert.ok(times.every(e=>e.project_id==='meta' && e.page_path==='/'));
+  assert.equal(b.events('project_card_view').length,1);
+  assert.equal(b.events('page_timing').at(-1).page_elapsed_sec,0.9);
+});
